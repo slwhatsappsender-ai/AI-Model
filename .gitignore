@@ -1,0 +1,2 @@
+# Ignore heavy binary model files locally to save local internet bandwidth
+*.task

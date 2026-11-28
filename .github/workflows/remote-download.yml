@@ -1,0 +1,44 @@
+name: Remote Model Download & Release
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  download-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Download Model Remotely in Cloud (1 Gbps)
+        run: |
+          echo "Downloading Gemma 3 270M Q8 task model from remote URL..."
+          curl -L -o gemma3-270m-it-q8.task "https://huggingface.co/ARDJOEN/gemma-3-270m-it-q8-web/resolve/main/gemma3-270m-it-q8-web.task"
+          echo "Downloaded successfully!"
+          ls -lh gemma3-270m-it-q8.task
+
+      - name: Publish to GitHub Releases (Direct Cloud Upload)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: "Gemma 3 270M IT Q8 LiteRT Model"
+          body: |
+            ### Google Gemma 3 270M IT (Q8 LiteRT Task)
+            - **Model:** Gemma 3 (270M Parameters)
+            - **Type:** Instruction-Tuned (`it`)
+            - **Quantization:** 8-bit Integer (`q8`)
+            - **File Size:** ~276 MB
+            - **Compatible Runtimes:** LiteRT, MediaPipe GenAI Tasks, Android/iOS On-device AI
+            
+            #### Direct Asset Download:
+            Download `gemma3-270m-it-q8.task` directly from the Assets section below.
+          files: gemma3-270m-it-q8.task
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
